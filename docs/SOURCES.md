@@ -2,7 +2,7 @@
 
 按问题选来源，不打卡。核心入口已在 AUDIT 情报导航给出；本文件展开每个来源查什么、看什么字段、能证明什么、失败换谁。来源可靠性按问题判断：权威性 × 与问题的相关性 × 目标级别 × 时效性 × 可追溯性。官方原始数据回答登记与路由最权威，商业情报回答用途与代理更合适，安全情报回答滥用记录最直接，综合站只作线索与补充，商家宣传只作待核实线索。
 
-验证状态为 2026-12-23（北京时间）实测，并注明读取方式：「已验证可读」是实际取得了目标 IP 或目标网段字段；「页面可达」只打开了页面、未取得结果字段，不算查证；「未验证」未确认可读性，不作常规路线。读取方式分 JSON 直读、页面文本、交互浏览器（需等待动态加载）三种：同一来源文本抓取为空壳，不等于交互浏览器也读不到；反之亦然。状态会随站点变化失效，读不到时换替代来源，不要把失败写成无记录。访问方式分免费直读、免费账号、需密钥、付费四类，卡片中逐项标明；不要把需密钥的 API 写成免费入口。
+验证状态为 2026-12-23（北京时间）实测，并注明读取方式：「已验证可读」是实际取得了目标 IP 或目标网段字段；「页面可达」只打开了页面、未取得结果字段，不算查证；「未验证」未确认可读性，不作常规路线。读取方式分静态直读（页面文本）、JSON 直读、交互浏览器（需等待动态加载）三种，深度调查与静态直读是同一套来源的两种读法，按工具能力自然选择，不因通道不同放宽证据标准：同一来源文本抓取为空壳，不等于交互浏览器也读不到；反之亦然。状态会随站点变化失效，读不到时换替代来源，不要把失败写成无记录。访问方式分免费直读、免费账号、需密钥、付费四类，卡片中逐项标明；不要把需密钥的 API 写成免费入口。
 
 ## 调查维度覆盖链
 
@@ -10,11 +10,11 @@
 
 | 调查维度 | 优先路线 | 替代路线 |
 | --- | --- | --- |
-| 类型与实际部署 | RDAP + RIPEstat 建骨架，Layer3、IP2Location 判用途 | IPinfo、IPregistry、Scamalytics、IPQualityScore、proxycheck.io；精确 IP 搜索找产品关联；Spur（需账号/API） |
-| 历史安全信誉 | AbuseIPDB、Spamhaus、Scamalytics | GreyNoise、AlienVault OTX、1ms.dog 与 Net.Coffee 的名单汇总 |
-| 网络画像 | IPinfo、IP2Location、IPregistry | IPQualityScore、1ms.dog、IPPure、Net.Coffee、proxycheck.io |
-| 共享情况 | 精确 IP 搜索（产品与社区线索）、Layer3 sharing/proxy_map | proxycheck.io 设备估计、MaxMind User Count（付费）；无当期证据写未知 |
-| C 段同段环境 | 1ms.dog C 段画像、Layer3 proxy_map | IPLark、CleanIP、Net.Coffee 热度 |
+| 类型与实际部署 | RDAP + RIPEstat 建骨架，Layer3、IP2Location 判用途 | 注册机构网页版 WHOIS、HE BGP、IPGeolocation 目标页（静态直读）；IPinfo、IPregistry、Scamalytics、IPQualityScore、proxycheck.io；精确 IP 搜索找产品关联；Spur（需账号/API） |
+| 历史安全信誉 | AbuseIPDB、Spamhaus、Scamalytics | GreyNoise、AlienVault OTX、SANS ISC、StopForumSpam、1ms.dog 与 Net.Coffee 的名单汇总 |
+| 网络画像 | IPinfo、IP2Location、IPregistry | IPGeolocation 目标页（静态直读）、IPQualityScore、1ms.dog、IPPure、Net.Coffee、proxycheck.io |
+| 共享情况 | 精确 IP 搜索（产品与社区线索）、Layer3 sharing 字段 | proxycheck.io 设备估计、MaxMind User Count（付费）；无当期证据写未知 |
+| C 段同段环境 | 1ms.dog C 段画像、Layer3 proxy_map | IPLark、IPGeolocation 网段页（静态直读）、CleanIP、Net.Coffee 热度 |
 
 一个维度有数据，不代表其他维度也完成了调查。弱证据（综合站标签、论坛帖、样本统计）或来源冲突时，再找一个独立体系对照；同上游的多个展示只算一份证据。
 
@@ -25,7 +25,7 @@
 - 性质与访问：官方原始登记数据，免费直读。查询：`rdap.org/ip/{IP}` 自动跳转对应注册机构；也可直查 `rdap.arin.net/registry/ip/{IP}`（北美）、`rdap.apnic.net/ip/{IP}`（亚太）、`rdap.db.ripe.net/ip/{IP}`（欧洲及相关区域）、`rdap.lacnic.net/rdap/ip/{IP}`（拉丁美洲及加勒比）、`rdap.afrinic.net/rdap/ip/{IP}`（非洲）。
 - 看什么：最具体分配记录的网段、登记主体、国家、分配类型、备注（宽带地址池常在此写明）、登记与变更时间。不要停在母段大记录。
 - 能证明：资源登记归属与地址池性质。不能证明：物理部署、实际使用者、当前用途。
-- 替代：HE BGP 的注册信息、RIPEstat 地址层级。状态：已验证可读（2026-12-23，JSON）。
+- 替代：注册机构网页版 WHOIS（静态直读，如 APNIC `wq.apnic.net/apnic-bin/whois.pl?searchtext={IP}`，同样返回最具体记录的网段、netname 与 descr；其他注册机构用各自网页查询），或 HE BGP 的注册信息、RIPEstat 地址层级。状态：已验证可读（2026-12-23，JSON 与网页版 WHOIS 静态直读）。
 
 ## 二、BGP 路由与历史变化
 
@@ -37,7 +37,7 @@
 
 ### Hurricane Electric BGP Toolkit
 - 数据范围：路由前缀、起源 ASN 与注册主体。
-- 性质与访问：路由观测与注册汇总，免费直读。查询：`bgp.he.net/net/{前缀}`。
+- 性质与访问：路由观测与注册汇总，免费直读。查询：前缀页 `bgp.he.net/net/{前缀}`；目标 IP 页 `bgp.he.net/ip/{IP}` 看关联主机名。
 - 看什么：起源 ASN 与其注册主体、前缀注册主体、IRR/RPKI 有效性。登记主体与起源主体不一致是多层身份的常见形态，不直接等于伪家宽。
 - 替代：RIPEstat、bgp.tools。状态：已验证可读（2026-12-23，页面字段）。
 
@@ -109,6 +109,12 @@
 - 看什么：isp 与 org 是否不一致、mobile/proxy/hosting 标记。属组织分类层，与 IPinfo、IPregistry 同层，增量有限，适合弱联网环境下快速取得结构化字段，不与同层来源重复计独立证据。
 - 替代：IPinfo、ipapi.is。状态：已验证可读（2026-12-23，JSON）。
 
+### IPGeolocation.io 目标页（静态直读备用）
+- 数据范围：目标 IP 级连接类型、威胁分与匿名/代理/VPN/云主机等标记、地理与网络属性、最具体网段。
+- 性质与访问：免登录静态页面：`ipgeolocation.io/browse/ip/{IP}`，文本直读即可取得字段，弱联网环境友好。
+- 看什么：连接类型（如 DSL）、威胁分、各项标记是否检出、最具体网段与登记主体。标记未检出只说明该库未识别，不等于不存在；分类是商业推断，与登记、路由证据组合使用，不单独定类型。
+- 替代：IPinfo、IPregistry、Layer3 Intel。状态：已验证可读（2026-12-23，静态直读）。
+
 ### Shodan InternetDB（部署线索，补充）
 - 数据范围：目标 IP 级暴露服务快照（开放端口、主机名、标签、漏洞标记）。
 - 性质与访问：Shodan 扫描数据库的免费子集，无需密钥。查询：`internetdb.shodan.io/{IP}`（JSON，每周更新）。
@@ -176,7 +182,7 @@
 - 替代：GreyNoise、OTX。状态：已验证可读（2026-12-23）。
 
 ### 其他安全来源（未验证）
-Cisco Talos 已验证可读（交互浏览器）；MXToolbox 需交互，未确认可读性，只作信誉争议时的补充尝试，读不到结果不算查证，换已验证来源。
+MXToolbox 需交互，未确认可读性，只作信誉争议时的补充尝试，读不到结果不算查证，换已验证来源。
 
 ## 五、C 段同段环境与综合检测
 
@@ -193,6 +199,12 @@ Cisco Talos 已验证可读（交互浏览器）；MXToolbox 需交互，未确�
 - 性质与访问：综合检测站，免费，动态渲染。查询：`iplark.com/{IP}`。文本抓取可能被拒，需交互浏览器。
 - 看什么：五类计数与统计时间窗。计数为 0 只表示该站口径下近 30 天未命中，不等于邻居逐个核实为住宅用户；与 1ms.dog 计数不一致时，先比较名单来源与时间窗，不简单取舍。
 - 替代：1ms.dog、CleanIP。状态：已验证可读（2026-12-23，交互浏览器）。
+
+### IPGeolocation.io 网段画像（C 段备用）
+- 数据范围：/24 网段级安全与用途统计（被标记地址、匿名、已知攻击者、垃圾邮件、机器人、云服务商、VPN、住宅代理、代理计数）。
+- 性质与访问：免登录网页查询：`ipgeolocation.io/browse/ipv4/{网段}/24`，如 `72.1.134.0/24`。
+- 看什么：以 256 个地址为分母的各类别计数；同一地址可计入多个类别，被标记总数为去重值。页面不披露判定方法、数据源与时间窗口，作网段背景补充，不替代 1ms.dog 名单画像，也不归责目标。
+- 替代：1ms.dog、IPLark、CleanIP。状态：已验证可读（2026-12-23，交互浏览器）。
 
 ### CleanIP（ASN 与前缀风险分布，补充）
 - 数据范围：ASN 及前缀内各 /24 的风险标记分布、目标 /24 的有数据地址与标记数。
@@ -220,11 +232,6 @@ Cisco Talos 已验证可读（交互浏览器）；MXToolbox 需交互，未确�
 
 延迟、抖动、丢包、晚高峰表现只能靠目标网络的实际测量（如 Cloudflare Speed Test 测自己的出口），公开 IP 数据库给不出。没有用户实测数据时写未知，不推断、不扣分；不主动连接或扫描目标 IP。
 
-### IPGeolocation.io 网段画像（C 段备用）
-- 数据范围：/24 网段级安全与用途统计（被标记地址、匿名、已知攻击者、垃圾邮件、机器人、云服务商、VPN、住宅代理、代理计数）。
-- 性质与访问：免登录网页查询：`ipgeolocation.io/browse/ipv4/{网段}/24`，如 `72.1.134.0/24`。
-- 看什么：以 256 个地址为分母的各类别计数；同一地址可计入多个类别，被标记总数为去重值。页面不披露判定方法、数据源与时间窗口，作网段背景补充，不替代 1ms.dog 名单画像，也不归责目标。
-- 替代：1ms.dog、IPLark、CleanIP。状态：已验证可读（2026-12-23，交互浏览器）。
 
 ## 扩展工具箱与新来源验证
 
