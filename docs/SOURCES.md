@@ -13,7 +13,7 @@
 | 类型与实际部署 | RDAP + RIPEstat 建骨架，Layer3、IP2Location 判用途 | 注册机构网页版 WHOIS、HE BGP、IPGeolocation 目标页（静态直读）；IPinfo、IPregistry、Scamalytics、IPQualityScore、proxycheck.io；精确 IP 搜索找产品关联；Spur（需账号/API） |
 | 历史安全信誉 | AbuseIPDB、Spamhaus、Scamalytics | GreyNoise、AlienVault OTX、SANS ISC、StopForumSpam、1ms.dog 与 Net.Coffee 的名单汇总 |
 | 网络画像 | IPinfo、IP2Location、IPregistry | IPGeolocation 目标页（静态直读）、IPQualityScore、1ms.dog、IPPure、Net.Coffee、proxycheck.io |
-| 共享情况 | 精确 IP 搜索（产品与社区线索）、Layer3 sharing 字段 | proxycheck.io 设备估计、MaxMind User Count（付费）；无当期证据写未知 |
+| 共享情况 | 精确 IP 搜索（产品与社区线索）、IPLark 目标代理活动、Layer3 sharing 字段 | proxycheck.io 设备估计、MaxMind User Count（付费）；无当期证据写未知 |
 | C 段同段环境 | 1ms.dog C 段画像、Layer3 proxy_map | IPLark、IPGeolocation 网段页（静态直读）、CleanIP、Net.Coffee 热度 |
 
 一个维度有数据，不代表其他维度也完成了调查。弱证据（综合站标签、论坛帖、样本统计）或来源冲突时，再找一个独立体系对照；同上游的多个展示只算一份证据。
@@ -194,17 +194,17 @@ MXToolbox 需交互，未确认可读性，只作信誉争议时的补充尝试�
 - 看什么：准确 /24、五类计数与图例、目标 IP 是否单独命中、名单更新时间与采用的名单来源（页面列明，如 IP2Proxy LITE、IPsum、X4BNet、Spamhaus DROP、Tor Project 等）。C 段画像由其服务器对照公开名单与反向解析生成，不连接邻居地址。单 IP 的网络类型、总分是多源推断（页面自注住宅代理无付费数据源时分不出来），只作线索；欺诈分、滥用记录等单项注意其来源数，单来源的「无记录」不能覆盖 AbuseIPDB 等专项记录。
 - 替代：IPLark、CleanIP、Layer3 proxy_map。状态：已验证可读（2026-12-23，交互浏览器）。
 
-### IPLark（C 段画像替代）
-- 数据范围：目标 /24 近 30 天用户画像（VPN、公共代理、Tor、代理、恶意/滥用分类计数）。
+### IPLark（C 段画像与目标代理历史）
+- 数据范围：目标 /24 近 30 天用户画像（VPN、公共代理、Tor、代理、恶意/滥用分类计数），及目标 IP 自身的代理分类、代理池关联与最后活跃日期。
 - 性质与访问：综合检测站，免费，动态渲染。查询：`iplark.com/{IP}`。文本抓取可能被拒，需交互浏览器。
-- 看什么：五类计数与统计时间窗。计数为 0 只表示该站口径下近 30 天未命中，不等于邻居逐个核实为住宅用户；与 1ms.dog 计数不一致时，先比较名单来源与时间窗，不简单取舍。
+- 看什么：五类计数与统计时间窗；目标 IP 是否被标为代理、代理类型与关联代理池、最后活跃日期——历史代理记录是目标级用途情报，写清时间，不等于当前共享或恶意。计数为 0 只表示该站口径下近 30 天未命中，不等于邻居逐个核实为住宅用户；与 1ms.dog 计数不一致时，先比较名单来源与时间窗，不简单取舍。
 - 替代：1ms.dog、CleanIP。状态：已验证可读（2026-12-23，交互浏览器）。
 
 ### IPGeolocation.io 网段画像（C 段备用）
 - 数据范围：/24 网段级安全与用途统计（被标记地址、匿名、已知攻击者、垃圾邮件、机器人、云服务商、VPN、住宅代理、代理计数）。
-- 性质与访问：免登录网页查询：`ipgeolocation.io/browse/ipv4/{网段}/24`，如 `72.1.134.0/24`。
+- 性质与访问：免登录网页查询：`ipgeolocation.io/browse/ipv4/{IPv4网络地址}/24`，如 `72.1.134.0/24`（占位符只填网络地址，不要重复拼接 /24）。
 - 看什么：以 256 个地址为分母的各类别计数；同一地址可计入多个类别，被标记总数为去重值。页面不披露判定方法、数据源与时间窗口，作网段背景补充，不替代 1ms.dog 名单画像，也不归责目标。
-- 替代：1ms.dog、IPLark、CleanIP。状态：已验证可读（2026-12-23，交互浏览器）。
+- 替代：1ms.dog、IPLark、CleanIP。状态：已验证可读（2026-12-23，静态直读）。
 
 ### CleanIP（ASN 与前缀风险分布，补充）
 - 数据范围：ASN 及前缀内各 /24 的风险标记分布、目标 /24 的有数据地址与标记数。
