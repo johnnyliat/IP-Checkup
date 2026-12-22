@@ -13,3 +13,9 @@
 
 ## 方法参考
 IP.Check.Place / IPQuality 的多源调查思想可学习，不执行远程脚本、不获取代理账号。Layer3 Intel、IPinfo、RIPEstat 官方文档解释字段定义。
+
+## Layer3 Intel 分类与字段释义
+- residential 真实住宅 / business 企业机构 / isp 无法细分的 ISP 地址 / isp_proxy ISP 身份代理出口（伪家宽典型）/ hosting 数据中心 / datacenter_proxy 机房代理 / mobile 移动网络。商业情报库分类需交叉核实，不作唯一裁判。
+- routing.origins 是历史上广播过该段的不同网络数，不等于当前同时广播数。
+- proxy_map.exits_24 是同 /24 代理出口计数，不代表目标本身是代理。
+- 免费接口数据可能延迟；风险分可能仅由代理属性触发，不等于恶意。

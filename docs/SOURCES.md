@@ -1,12 +1,21 @@
-# 情报来源参考
+# 情报来源库
 
-按问题选来源，不打卡。以下是候选入口，并非已验证可用的接口或目标证据。
+按问题选来源，不打卡；直达路径以 AUDIT 情报导航为准。
 
-| 问题 | 候选来源 |
-|---|---|
-| 登记、路由 | [IANA RDAP](https://www.iana.org/assignments/rdap-ipv4/rdap-ipv4.xhtml)、[ARIN](https://search.arin.net/rdap/)、[APNIC](https://www.apnic.net/)、[RIPEstat](https://stat.ripe.net/)、[bgp.tools](https://bgp.tools/)、[HE BGP](https://bgp.he.net/) |
-| 类型与画像 | [IPinfo](https://ipinfo.io/)、[IPregistry](https://ipregistry.co/)、[MaxMind](https://www.maxmind.com/)、[IPGeolocation](https://ipgeolocation.io/)、[IP2Location](https://www.ip2location.com/)、[Layer3 Intel](https://layer3intel.com/) |
-| 信誉 | [AbuseIPDB](https://www.abuseipdb.com/)、[Spamhaus](https://check.spamhaus.org/)、[Scamalytics](https://scamalytics.com/)、[MXToolbox](https://mxtoolbox.com/) |
-| 聚合与同段 | [IPLark](https://iplark.com/)、[1ms.dog](https://ipqs.1ms.dog/)、[Ping0](https://ping0.cc/)、[IPPure](https://ippure.com/)、[IPFinal](https://ipfinal.com/)、[Net.Coffee](https://net.coffee/) |
+## A 权威登记与路由
+ARIN/APNIC/RIPE/LACNIC/AFRINIC RDAP（最具体分配）、RIPEstat（BGP/路由历史/RPKI）、bgp.tools、HE BGP、PeeringDB、IP.SB。回答：从哪里来、谁持有、谁广播、是否流转。
 
-优先读目标结果及字段定义；注册记录使用所属 RIR 的最具体有效分配。IPv6 采用实际适用前缀统计。服务入口及字段可能变化，未读到数据就换来源，不猜测隐藏接口。
+## B 专业类型与代理情报
+Layer3 Intel（ISP Proxy 专项，公开 JSON）、IPinfo、IPregistry、MaxMind、IP2Location、IPGeolocation、ipapi.is、ProxyCheck、IPQualityScore、Scamalytics。区分机房/伪家宽/真家宽核心组。
+
+## C 综合检测站
+IPPure、IPLark、Ping0、Net.Coffee、1ms.dog、IPFinal、IPregistry、IPinfo、MXToolbox、IP.Check.Place（只学方法，不跑脚本）。覆盖广，注意同上游与网段推断分。
+
+## D 安全信誉
+AbuseIPDB、Spamhaus、MXToolbox、Project Honey Pot、VirusTotal、Cisco Talos、GreyNoise。看具体事件、时间与现状，不只看分数。
+
+## E 同段与共享
+IPLark、1ms.dog、Layer3 同段统计、IPGeolocation、Ping0 共享估计、商家官方条款。估计不等于实际人数。
+
+## F 知识参考
+IP.Check.Place/IPQuality 方法、Layer3/IPinfo/RIPEstat 官方文档、IPPure FAQ、商家 ISP 代理原理文章。
