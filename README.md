@@ -12,7 +12,7 @@
 IP：
 商家（可选）：
 
-完整阅读并严格执行最新 AUDIT.md：https://raw.githubusercontent.com/johnnyliat/IP-Checkup/main/AUDIT.md
+完整阅读并严格执行最新 AUDIT.md：https://raw.githubusercontent.com/johnnyliat/IP-Checkup/v1.3.1/AUDIT.md
 实际联网自主调查、交叉核实并独立研判。严格按唯一模板输出专业、清晰、可复核的中文验货单。
 ```
 
@@ -29,4 +29,4 @@ IP：
 
 ## 状态
 
-v1.0.0。不同 AI 的联网能力和评分判断可能不同；报告不是物理接入认证或平台通过率保证。
+v1.3.1。不同 AI 的联网能力和评分判断可能不同；报告不是物理接入认证或平台通过率保证。
