@@ -1,4 +1,4 @@
-<h1 align="center">🔍 IP 验货单 · IP Checkup Nova</h1>
+<h1 align="center">🔍 IP 验货单 · IP-Checkup</h1>
 
 <p align="center">
   <a href="https://github.com/johnnyliat/IP-Checkup/releases"><img src="https://img.shields.io/github/v/release/johnnyliat/IP-Checkup?style=flat&label=version&color=1f2430" alt="Latest Release"></a>
@@ -7,7 +7,7 @@
 
 <p align="center">
   <strong>让 AI 自己查、自己想、自己判断。</strong><br>
-  AI 驱动的专业 IP 质量评估——只需一个 IP，查透它的底细。<br>
+  AI 驱动的专业 IPv4 质量评估——只需一个 IP，查透它的底细。<br>
   零安装 · 零配置 · 零密钥
 </p>
 
@@ -15,7 +15,7 @@
 
 新买的 VPS、刚换的 IP，是机房、伪家宽，还是真家宽？检测站有的说住宅、有的说机房，究竟该信谁？
 
-把公网 IP 交给能联网的 AI：它对照登记与路由原始记录、专业 IP 情报和公开安全记录，自己查、交叉核实、独立研判，再用人话讲明白——是什么类型、干不干净、邻居怎么样、质量怎么样。结论附可点击出处。**复制一段话，剩下的交给 AI。**
+把公网 IPv4 交给能联网的 AI：它对照登记与路由原始记录、专业 IP 情报和公开安全记录，自己查、交叉核实、独立研判，再用人话讲明白——是什么类型、干不干净、邻居怎么样、质量怎么样。结论附可点击出处。**复制一段话，剩下的交给 AI。**
 
 ## 快速开始
 
@@ -24,11 +24,11 @@
 ```text
 IP：
 
-完整阅读并严格执行 AUDIT.md（v1.5.3 固定版）：https://raw.githubusercontent.com/johnnyliat/IP-Checkup/v1.5.3/AUDIT.md
+完整阅读并严格执行 AUDIT.md（v1.5.4 固定版）：https://raw.githubusercontent.com/johnnyliat/IP-Checkup/v1.5.4/AUDIT.md
 实际联网自主调查、交叉核实并独立研判。严格按唯一模板输出专业、清晰、可复核的中文验货单。
 ```
 
-- **IP：** 本人或获授权的公网出口 IP，支持 IPv4 / IPv6。
+- **IP：** 本人或获授权的单个公网 IPv4 地址，仅支持 IPv4。
 - **使用建议：** 优先使用具备网页浏览和深度搜索能力的 AI。
 
 先看一份[报告示例](docs/EXAMPLE.md)了解最终交付的样子。如果 AI 无法读取 GitHub，直接打开 [AUDIT.md](AUDIT.md)，复制全文或上传文件，再附上 IP 即可。
