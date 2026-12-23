@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IP 验货单 · 生成调用文本</title>
-<meta name="description" content="输入 IP，自动生成 IP Checkup Nova 调用文本，复制后发给能联网的 AI。">
+<meta name="description" content="输入 IP，自动生成 IP-Checkup 调用文本，复制后发给能联网的 AI。">
 <style>
   :root { color-scheme: light dark; }
   body { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
@@ -33,7 +33,7 @@
 
 <label for="ip">IP 地址</label>
 <input id="ip" inputmode="text" autocomplete="off" spellcheck="false" placeholder="例如 203.0.113.10">
-<div class="hint" id="hint">仅查询本人或获授权的公网 IP；本页不发送、不保存你输入的地址。</div>
+<div class="hint" id="hint">仅支持单个公网 IPv4；仅查询本人或获授权的地址；本页不发送、不保存你输入的地址。</div>
 
 <label for="out" style="margin-top:18px">生成的调用文本 <span class="hint" id="ver"></span></label>
 <textarea id="out" rows="6" readonly></textarea>
@@ -41,11 +41,11 @@
 <span class="hint" id="done"></span>
 <noscript><p class="hint err">本页需要 JavaScript 才能自动生成；也可以回仓库 README 手动复制模板填 IP。</p></noscript>
 
-<p class="foot">项目：<a href="https://github.com/johnnyliat/IP-Checkup">IP Checkup Nova</a> · 零安装 · 零配置 · 零密钥</p>
+<p class="foot">项目：<a href="https://github.com/johnnyliat/IP-Checkup">IP-Checkup</a> · 零安装 · 零配置 · 零密钥</p>
 
 <script>
 "use strict";
-let VERSION = "v1.5.3"; // 接口取不到最新版时的兜底，发新版时顺手更新
+let VERSION = "v1.5.4"; // 接口取不到最新版时的兜底，发新版时顺手更新
 const ipEl = document.getElementById('ip');
 const outEl = document.getElementById('out');
 const hintEl = document.getElementById('hint');
@@ -58,31 +58,18 @@ function isIPv4(s) {
   const p = s.split('.');
   return p.length === 4 && p.every(x => /^\d{1,3}$/.test(x) && Number(x) <= 255);
 }
-function isIPv6(s) {
-  if (!/^[0-9a-fA-F:]+$/.test(s) || !s.includes(':')) return false;
-  try { return new URL('http://[' + s + ']/').hostname.length > 0; } catch { return false; }
-}
-function extractIP(text) {
-  const v4 = text.match(/\b(?:\d{1,3}\.){3}\d{1,3}\b/);
-  if (v4 && isIPv4(v4[0])) return v4[0];
-  const v6 = text.match(/[0-9a-fA-F:]*:[0-9a-fA-F:]+/);
-  if (v6 && isIPv6(v6[0])) return v6[0];
-  return text.trim().replace(/^\[|\]$/g, '');
-}
 function isPrivateOrReserved(ip) {
-  if (isIPv4(ip)) {
-    const [a, b] = ip.split('.').map(Number);
-    return a === 10 || a === 127 || a === 0 ||
-      (a === 172 && b >= 16 && b <= 31) ||
-      (a === 192 && b === 168) ||
-      (a === 169 && b === 254) ||
-      (a === 100 && b >= 64 && b <= 127) ||
-      a >= 224;
-  }
-  const s = ip.toLowerCase();
-  return s === '::1' || s.startsWith('fe8') || s.startsWith('fe9') ||
-         s.startsWith('fea') || s.startsWith('feb') ||
-         s.startsWith('fc') || s.startsWith('fd');
+  const [a, b, c] = ip.split('.').map(Number);
+  return a === 10 || a === 127 || a === 0 ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168) ||
+    (a === 169 && b === 254) ||
+    (a === 100 && b >= 64 && b <= 127) ||
+    (a === 192 && b === 0 && c === 2) ||
+    (a === 198 && b === 51 && c === 100) ||
+    (a === 203 && b === 0 && c === 113) ||
+    (a === 198 && (b === 18 || b === 19)) ||
+    a >= 224;
 }
 function render() {
   const raw = ipEl.value.trim();
@@ -93,10 +80,23 @@ function render() {
     hintEl.textContent = DEFAULT_HINT; hintEl.className = 'hint';
     return;
   }
-  const ip = extractIP(raw);
-  if (!isIPv4(ip) && !isIPv6(ip)) {
+  if (raw.includes(':')) {
     outEl.value = ''; copyBtn.disabled = true;
-    hintEl.textContent = '这看起来不是有效的 IPv4 / IPv6 地址，检查一下再复制。';
+    hintEl.textContent = 'IP-Checkup 专注公网 IPv4 质量评估，请提供一个公网 IPv4 地址。';
+    hintEl.className = 'hint err';
+    return;
+  }
+  const found = raw.match(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g) || [];
+  if (found.length > 1) {
+    outEl.value = ''; copyBtn.disabled = true;
+    hintEl.textContent = '检测到多个地址，请只填一个要验货的 IPv4。';
+    hintEl.className = 'hint err';
+    return;
+  }
+  const ip = raw;
+  if (!isIPv4(ip)) {
+    outEl.value = ''; copyBtn.disabled = true;
+    hintEl.textContent = '这看起来不是有效的 IPv4 地址，检查一下再复制。';
     hintEl.className = 'hint err';
     return;
   }
@@ -115,9 +115,10 @@ function render() {
 }
 ipEl.addEventListener('input', render);
 copyBtn.addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(outEl.value); }
-  catch { outEl.select(); document.execCommand('copy'); }
-  doneEl.textContent = '已复制，去粘贴给 AI 吧。';
+  let ok = false;
+  try { await navigator.clipboard.writeText(outEl.value); ok = true; }
+  catch { outEl.select(); ok = document.execCommand('copy'); }
+  doneEl.textContent = ok ? '已复制，去粘贴给 AI 吧。' : '复制失败，请手动全选文本复制。';
 });
 fetch("https://api.github.com/repos/johnnyliat/IP-Checkup/releases/latest")
   .then(r => r.ok ? r.json() : null)
