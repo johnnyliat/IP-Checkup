@@ -32,7 +32,7 @@
 <p class="sub">输入 IP，自动生成调用文本，复制后发给能联网的 AI 即可。</p>
 
 <label for="ip">IP 地址</label>
-<input id="ip" inputmode="text" autocomplete="off" spellcheck="false" placeholder="例如 203.0.113.10">
+<input id="ip" inputmode="text" autocomplete="off" spellcheck="false" placeholder="输入公网 IPv4">
 <div class="hint" id="hint">仅支持单个公网 IPv4；仅查询本人或获授权的地址；本页不发送、不保存你输入的地址。</div>
 
 <label for="out" style="margin-top:18px">生成的调用文本 <span class="hint" id="ver"></span></label>
@@ -45,7 +45,7 @@
 
 <script>
 "use strict";
-let VERSION = "v1.5.4"; // 接口取不到最新版时的兜底，发新版时顺手更新
+let VERSION = "v1.5.5"; // 接口取不到最新版时的兜底，发新版时顺手更新
 const ipEl = document.getElementById('ip');
 const outEl = document.getElementById('out');
 const hintEl = document.getElementById('hint');
@@ -56,7 +56,7 @@ const DEFAULT_HINT = hintEl.textContent;
 
 function isIPv4(s) {
   const p = s.split('.');
-  return p.length === 4 && p.every(x => /^\d{1,3}$/.test(x) && Number(x) <= 255);
+  return p.length === 4 && p.every(x => /^(0|[1-9]\d{0,2})$/.test(x) && Number(x) <= 255);
 }
 function isPrivateOrReserved(ip) {
   const [a, b, c] = ip.split('.').map(Number);
@@ -69,6 +69,8 @@ function isPrivateOrReserved(ip) {
     (a === 198 && b === 51 && c === 100) ||
     (a === 203 && b === 0 && c === 113) ||
     (a === 198 && (b === 18 || b === 19)) ||
+    (a === 192 && b === 0 && c === 0 && ![9, 10].includes(Number(ip.split('.')[3]))) ||
+    (a === 192 && b === 88 && c === 99) ||
     a >= 224;
 }
 function render() {
@@ -101,8 +103,10 @@ function render() {
     return;
   }
   if (isPrivateOrReserved(ip)) {
-    hintEl.textContent = '提醒：这是私有/保留地址，不是公网 IP，验货单会说明原因而不是正式验货。';
-    hintEl.className = 'hint warn';
+    outEl.value = ''; copyBtn.disabled = true;
+    hintEl.textContent = '这是私有或保留地址，不是公网 IPv4，不进入验货流程。请提供公网 IPv4 地址。';
+    hintEl.className = 'hint err';
+    return;
   } else {
     hintEl.textContent = DEFAULT_HINT; hintEl.className = 'hint';
   }
@@ -117,7 +121,7 @@ ipEl.addEventListener('input', render);
 copyBtn.addEventListener('click', async () => {
   let ok = false;
   try { await navigator.clipboard.writeText(outEl.value); ok = true; }
-  catch { outEl.select(); ok = document.execCommand('copy'); }
+  catch { try { outEl.select(); ok = document.execCommand('copy'); } catch { ok = false; } }
   doneEl.textContent = ok ? '已复制，去粘贴给 AI 吧。' : '复制失败，请手动全选文本复制。';
 });
 fetch("https://api.github.com/repos/johnnyliat/IP-Checkup/releases/latest")

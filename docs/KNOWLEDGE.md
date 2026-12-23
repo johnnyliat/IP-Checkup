@@ -33,7 +33,7 @@
 - **ISP / Organization**：数据库认为地址关联的服务商与组织，不证明终端在居民家中。
 - **Connection Type**：连接类型分类（Cable/DSL、Cellular、Corporate 等），是推断不是对接入设备的检查。
 - **User Type**：结合登记、流量与使用模式推断的用途（Residential、Hosting、Business 等），与 ASN 的行业分类是两个层面，可以不一致。
-- **User Count**：一段时间内共享同一 IP 的用户数量估计。能提示共享环境，但不是运营商的实时用户清单，数值小不证明独享。
+- **User Count**：过去 24 小时内共享目标 IPv4 的归一化用户数量估计，不是实时在线人数或精确个人数量。能提示共享环境，数值低也不能证明独享。
 - **Static IP Score**：地址表现出的静态程度估计。机房地址同样可以很静态，静态不等于住宅、独享或优质。
 - **Anonymous IP / ISP Proxy / Residential Proxy**：匿名与代理情报。注意区分 ISP Proxy 与真实住宅代理是两类不同对象，字段名称和定义会随产品更新，使用前以官方当前文档为准。
 
