@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IP 验货单 · 生成调用文本</title>
+<meta name="description" content="输入 IP，自动生成 IP Checkup Nova 调用文本，复制后发给能联网的 AI。">
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+         max-width: 720px; margin: 0 auto; padding: 32px 20px 48px; line-height: 1.6; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  .sub { opacity: .75; margin: 0 0 24px; }
+  label { font-weight: 600; display: block; margin-bottom: 6px; }
+  input { width: 100%; box-sizing: border-box; font-size: 17px; padding: 10px 12px;
+          border: 1px solid #8886; border-radius: 8px; background: transparent; color: inherit; }
+  .hint { font-size: 13px; opacity: .7; margin-top: 6px; min-height: 20px; }
+  .hint.err { color: #d33; opacity: 1; }
+  .hint.warn { color: #b7791f; opacity: 1; }
+  textarea { width: 100%; box-sizing: border-box; font-size: 15px; line-height: 1.7;
+             padding: 12px; border: 1px solid #8886; border-radius: 8px;
+             background: #8881; color: inherit; resize: vertical; }
+  button { font-size: 16px; font-weight: 600; padding: 10px 22px; margin-top: 14px;
+           border: 0; border-radius: 8px; background: #1f6feb; color: #fff; cursor: pointer; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .foot { font-size: 13px; opacity: .65; margin-top: 28px; }
+  a { color: #1f6feb; }
+</style>
+</head>
+<body>
+<h1>🔍 IP 验货单</h1>
+<p class="sub">输入 IP，自动生成调用文本，复制后发给能联网的 AI 即可。</p>
+
+<label for="ip">IP 地址</label>
+<input id="ip" inputmode="text" autocomplete="off" spellcheck="false" placeholder="例如 203.0.113.10">
+<div class="hint" id="hint">仅查询本人或获授权的公网 IP；本页不发送、不保存你输入的地址。</div>
+
+<label for="out" style="margin-top:18px">生成的调用文本 <span class="hint" id="ver"></span></label>
+<textarea id="out" rows="6" readonly></textarea>
+<button id="copy" disabled>复制全文</button>
+<span class="hint" id="done"></span>
+<noscript><p class="hint err">本页需要 JavaScript 才能自动生成；也可以回仓库 README 手动复制模板填 IP。</p></noscript>
+
+<p class="foot">项目：<a href="https://github.com/johnnyliat/IP-Checkup">IP Checkup Nova</a> · 零安装 · 零配置 · 零密钥</p>
+
+<script>
+"use strict";
+let VERSION = "v1.5.3"; // 接口取不到最新版时的兜底，发新版时顺手更新
+const ipEl = document.getElementById('ip');
+const outEl = document.getElementById('out');
+const hintEl = document.getElementById('hint');
+const copyBtn = document.getElementById('copy');
+const doneEl = document.getElementById('done');
+const verEl = document.getElementById('ver');
+const DEFAULT_HINT = hintEl.textContent;
+
+function isIPv4(s) {
+  const p = s.split('.');
+  return p.length === 4 && p.every(x => /^\d{1,3}$/.test(x) && Number(x) <= 255);
+}
+function isIPv6(s) {
+  if (!/^[0-9a-fA-F:]+$/.test(s) || !s.includes(':')) return false;
+  try { return new URL('http://[' + s + ']/').hostname.length > 0; } catch { return false; }
+}
+function extractIP(text) {
+  const v4 = text.match(/\b(?:\d{1,3}\.){3}\d{1,3}\b/);
+  if (v4 && isIPv4(v4[0])) return v4[0];
+  const v6 = text.match(/[0-9a-fA-F:]*:[0-9a-fA-F:]+/);
+  if (v6 && isIPv6(v6[0])) return v6[0];
+  return text.trim().replace(/^\[|\]$/g, '');
+}
+function isPrivateOrReserved(ip) {
+  if (isIPv4(ip)) {
+    const [a, b] = ip.split('.').map(Number);
+    return a === 10 || a === 127 || a === 0 ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) ||
+      (a === 169 && b === 254) ||
+      (a === 100 && b >= 64 && b <= 127) ||
+      a >= 224;
+  }
+  const s = ip.toLowerCase();
+  return s === '::1' || s.startsWith('fe8') || s.startsWith('fe9') ||
+         s.startsWith('fea') || s.startsWith('feb') ||
+         s.startsWith('fc') || s.startsWith('fd');
+}
+function render() {
+  const raw = ipEl.value.trim();
+  doneEl.textContent = '';
+  verEl.textContent = '（' + VERSION + '）';
+  if (!raw) {
+    outEl.value = ''; copyBtn.disabled = true;
+    hintEl.textContent = DEFAULT_HINT; hintEl.className = 'hint';
+    return;
+  }
+  const ip = extractIP(raw);
+  if (!isIPv4(ip) && !isIPv6(ip)) {
+    outEl.value = ''; copyBtn.disabled = true;
+    hintEl.textContent = '这看起来不是有效的 IPv4 / IPv6 地址，检查一下再复制。';
+    hintEl.className = 'hint err';
+    return;
+  }
+  if (isPrivateOrReserved(ip)) {
+    hintEl.textContent = '提醒：这是私有/保留地址，不是公网 IP，验货单会说明原因而不是正式验货。';
+    hintEl.className = 'hint warn';
+  } else {
+    hintEl.textContent = DEFAULT_HINT; hintEl.className = 'hint';
+  }
+  outEl.value =
+`IP：${ip}
+
+完整阅读并严格执行 AUDIT.md（${VERSION} 固定版）：https://raw.githubusercontent.com/johnnyliat/IP-Checkup/${VERSION}/AUDIT.md
+实际联网自主调查、交叉核实并独立研判。严格按唯一模板输出专业、清晰、可复核的中文验货单。`;
+  copyBtn.disabled = false;
+}
+ipEl.addEventListener('input', render);
+copyBtn.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(outEl.value); }
+  catch { outEl.select(); document.execCommand('copy'); }
+  doneEl.textContent = '已复制，去粘贴给 AI 吧。';
+});
+fetch("https://api.github.com/repos/johnnyliat/IP-Checkup/releases/latest")
+  .then(r => r.ok ? r.json() : null)
+  .then(d => { if (d && /^v\d+\.\d+\.\d+$/.test(d.tag_name)) { VERSION = d.tag_name; render(); } })
+  .catch(() => {});
+render();
+</script>
+</body>
+</html>
