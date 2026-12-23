@@ -119,7 +119,12 @@
 - 数据范围：目标 IP 级暴露服务快照（开放端口、主机名、标签、漏洞标记）。
 - 性质与访问：Shodan 扫描数据库的免费子集，无需密钥。查询：`internetdb.shodan.io/{IP}`（JSON，每周更新）。
 - 看什么：ports、hostnames、tags。服务器型端口与主机名是托管部署的旁证；无数据返回 404，只说明未被其扫描收录，不等于没有服务，更不等于家庭接入。数据是历史快照不是实时状态；只查数据库，不主动连接目标。
-- 替代：GreyNoise、精确 IP 搜索。状态：已验证可读（2026-12-23，JSON；样本 IP 无收录）。
+- 替代：GreyNoise、精确 IP 搜索。状态：已验证可读（2026-12-23，JSON；正向收录样本 ports/hostnames/tags 正常返回，无收录样本返回 404）。
+
+### 反向 DNS PTR（部署旁证，补充）
+- 查询：Google Public DNS `dns.google/resolve?name={IP 四段反转}.in-addr.arpa&type=PTR`（JSON，无需密钥）；Cloudflare DoH 同理可作备用。
+- 看什么：Answer 中的主机名。拨号池、动态地址池式命名支持宽带接入倾向，服务器/VPS 式命名是托管部署线索；PTR 只作旁证，不单独定类型，无 PTR 不是质量问题、不扣分。
+- 替代：HE BGP 目标页关联主机名、Shodan hostnames。状态：已验证可读（2026-12-23，JSON）。
 
 ### MaxMind（补充，未验证为常规路线）
 - 性质与访问：权威商业情报，字段模型见 KNOWLEDGE。官方演示 `maxmind.com/en/geoip-web-services-demo/{IP}` 免费字段有限且需交互，文本抓取实测为空；完整 User Type、User Count、Static IP Score、匿名网络数据在付费产品内。能交互读取时作高质量补充，读不到不算查证。
