@@ -29,7 +29,7 @@ IP：
 实际联网自主调查、交叉核实并独立研判。严格按唯一模板输出专业、清晰、可复核的中文验货单。
 ```
 
-仅支持本人使用或获授权的单个公网 IPv4。若 AI 无法读取 GitHub，可打开 [AUDIT.md](AUDIT.md)，复制全文或上传文件，再附上 IP。
+一次查一个公网 IPv4，查自己的就好。若 AI 打不开 GitHub，把 [AUDIT.md](AUDIT.md) 全文复制或上传给它，再附上 IP 也一样。
 
 ## 能查什么？
 
@@ -70,7 +70,6 @@ IP：
 | [AUDIT.md](AUDIT.md) | 工作指引：调查方法、证据标准、评分原则与报告模板 |
 | [docs/SOURCES.md](docs/SOURCES.md) | 情报工具地图：去哪查、查什么、查不到怎么办 |
 | [docs/KNOWLEDGE.md](docs/KNOWLEDGE.md) | 专业知识库：理解证据、处理冲突与研判经验 |
-
 | [docs/index.html](docs/index.html) | 调用文本生成页：输入 IP 自动生成指令 |
 
 其他文档：[报告示例](docs/EXAMPLE.md) · [验收方法](docs/VALIDATION.md) · [设计说明](docs/DESIGN.md)
