@@ -24,7 +24,7 @@
 ```text
 IP：
 
-完整阅读并严格执行 AUDIT.md（v1.5.4 固定版）：https://raw.githubusercontent.com/johnnyliat/IP-Checkup/v1.5.4/AUDIT.md
+完整阅读并严格执行 AUDIT.md（v1.5.5 固定版）：https://raw.githubusercontent.com/johnnyliat/IP-Checkup/v1.5.5/AUDIT.md
 实际联网自主调查、交叉核实并独立研判。严格按唯一模板输出专业、清晰、可复核的中文验货单。
 ```
 
