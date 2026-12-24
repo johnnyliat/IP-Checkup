@@ -33,19 +33,19 @@
 
 <label for="ip">IP 地址</label>
 <input id="ip" inputmode="text" autocomplete="off" spellcheck="false" placeholder="输入公网 IPv4">
-<div class="hint" id="hint">一次一个公网 IPv4，查自己的就好；本页不发送、不保存你输入的地址。</div>
+<div class="hint" id="hint" aria-live="polite">一次一个公网 IPv4，查自己的就好；本页不发送、不保存你输入的地址。</div>
 
 <label for="out" style="margin-top:18px">生成的调用文本 <span class="hint" id="ver"></span></label>
 <textarea id="out" rows="6" readonly></textarea>
 <button id="copy" disabled>复制全文</button>
-<span class="hint" id="done"></span>
+<span class="hint" id="done" aria-live="polite"></span>
 <noscript><p class="hint err">本页需要 JavaScript 才能自动生成；也可以回仓库 README 手动复制模板填 IP。</p></noscript>
 
 <p class="foot">项目：<a href="https://github.com/johnnyliat/IP-Checkup">IP-Checkup</a> · 零安装 · 零配置 · 零密钥</p>
 
 <script>
 "use strict";
-let VERSION = "v1.6.1"; // 接口取不到最新版时的兜底，发新版时顺手更新
+let VERSION = "v1.7.0"; // 接口取不到最新版时的兜底，发新版时顺手更新
 let CONFIRMED_LATEST = false; // 只有接口确认后才声称最新版
 const ipEl = document.getElementById('ip');
 const outEl = document.getElementById('out');
@@ -83,20 +83,22 @@ function render() {
     hintEl.textContent = DEFAULT_HINT; hintEl.className = 'hint';
     return;
   }
-  if (raw.includes(':')) {
-    outEl.value = ''; copyBtn.disabled = true;
-    hintEl.textContent = 'IP-Checkup 专注公网 IPv4 质量评估，请提供一个公网 IPv4 地址。';
-    hintEl.className = 'hint err';
-    return;
-  }
-  const found = raw.match(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g) || [];
+  const found = [...new Set(
+    [...raw.matchAll(/(?:^|[^\d.])((?:\d{1,3}\.){3}\d{1,3})(?=$|[^\d.]|\.(?!\d))/g)].map(m => m[1])
+  )];
   if (found.length > 1) {
     outEl.value = ''; copyBtn.disabled = true;
     hintEl.textContent = '检测到多个地址，请只填一个要验货的 IPv4。';
     hintEl.className = 'hint err';
     return;
   }
-  const ip = raw;
+  if (found.length === 0 && raw.includes(':')) {
+    outEl.value = ''; copyBtn.disabled = true;
+    hintEl.textContent = 'IP-Checkup 专注公网 IPv4 验货，请提供一个公网 IPv4 地址。';
+    hintEl.className = 'hint err';
+    return;
+  }
+  const ip = found[0] || raw;
   if (!isIPv4(ip)) {
     outEl.value = ''; copyBtn.disabled = true;
     hintEl.textContent = '这看起来不是有效的 IPv4 地址，检查一下再复制。';
