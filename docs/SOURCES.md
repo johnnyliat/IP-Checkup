@@ -13,7 +13,7 @@
 | 类型与实际部署 | RDAP + RIPEstat 建骨架，Layer3、IP2Location 判用途 | 注册机构网页版 WHOIS、HE BGP、IPGeolocation 目标页（静态直读）；IPinfo、IPregistry、Scamalytics、IPQualityScore、proxycheck.io；精确 IP 搜索找产品关联；Spur（需账号/API） |
 | 历史安全信誉 | AbuseIPDB、Spamhaus、Scamalytics | GreyNoise、AlienVault OTX、SANS ISC、StopForumSpam、1ms.dog 与 Net.Coffee 的名单汇总 |
 | 网络画像 | IPinfo、IP2Location、IPregistry | IPGeolocation 目标页（静态直读）、IPQualityScore、1ms.dog、IPPure、Net.Coffee、proxycheck.io |
-| 共享情况 | 精确 IP 搜索（产品与社区线索）、IPLark 目标代理活动、Layer3 sharing 字段 | proxycheck.io 设备估计、MaxMind User Count（付费）；无当期证据写未知 |
+| 共享情况 | 精确 IP 搜索（产品与社区线索）、IPLark 目标代理活动、Layer3 sharing 字段 | proxycheck.io 设备估计、MaxMind User Count（付费，或经 MeowVPS 聚合页读到时）；无当期证据写未知 |
 | C 段同段环境 | 1ms.dog C 段画像、Layer3 proxy_map | IPLark、IPGeolocation 网段页（静态直读）、CleanIP、Net.Coffee 热度 |
 
 一个维度有数据，不代表其他维度也完成了调查。弱证据（综合站标签、论坛帖、样本统计）或来源冲突时，再找一个独立体系对照；同上游的多个展示只算一份证据。
@@ -105,7 +105,7 @@
 
 ### ip-api / ipwho.is（基础分类，补充）
 - 数据范围：目标 IP 级组织、地理与基础用途分类。
-- 性质与访问：免费 JSON。ip-api：`ip-api.com/json/{IP}?fields=status,country,regionName,city,isp,org,as,mobile,proxy,hosting`（免费版仅 HTTP）；ipwho.is：`ipwho.is/{IP}`，含 connection.type。
+- 性质与访问：免费 JSON。ip-api：`ip-api.com/json/{IP}?fields=status,country,regionName,city,isp,org,as,mobile,proxy,hosting`（免费版仅 HTTP，查询地址明文传输，只作兜底，优先用 HTTPS 来源）；ipwho.is：`ipwho.is/{IP}`，含 connection.type。
 - 看什么：isp 与 org 是否不一致、mobile/proxy/hosting 标记。属组织分类层，与 IPinfo、IPregistry 同层，增量有限，适合弱联网环境下快速取得结构化字段，不与同层来源重复计独立证据。
 - 替代：IPinfo、ipapi.is。状态：已验证可读（2026-12-23，JSON）。
 
@@ -191,7 +191,7 @@ MXToolbox 需交互，未确认可读性，只作信誉争议时的补充尝试�
 
 ## 五、C 段同段环境与综合检测
 
-同段环境有三个不同观察角度，不能互相替代：邻居画像（哪些地址被识别为代理、VPN、恶意 IP）、代理聚集程度（同段被观察到的代理出口数）、历史信誉环境（地址段的名单与滥用记录）。综合站覆盖广、多为二次加工且可能同上游，只作画像、同段与线索补充，不作类型裁判。未上榜不等于干净，只表示未命中该站采用的公开名单。同段数据看清统计范围、样本与时间窗：累计历史观测不等于当前状态，样本统计不代表整个网段，邻居记录不归责目标。
+同段环境有三个不同观察角度，不能互相替代：邻居画像（哪些地址被识别为代理、VPN、恶意 IP）、代理聚集程度（同段被观察到的代理出口数）、历史信誉环境（地址段的名单与滥用记录）。综合站覆盖广、多为二次加工且可能同上游，只作画像、同段与线索补充，不作类型裁判。未上榜不等于干净，只表示未命中该站采用的公开名单。同段数据看清统计范围、样本与时间窗：累计历史观测不等于当前状态，样本统计不代表整个网段，邻居记录不归责目标，只作背景和轻微修正，不单独决定档位。
 
 ### 1ms.dog（C 段画像专项，重点来源）
 - 数据范围：目标 /24 的 256 地址画像（恶意 IP、公开代理、Tor 出口、VPN 网段、未上榜计数），及单 IP 综合检测与来源成功情况。
